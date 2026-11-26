@@ -32,11 +32,11 @@ export interface Item {
   purchase_date?: string;
   purchase_price?: number;
   favorite: boolean;
-  image_path: string;
-  thumbnail_path?: string;
-  medium_path?: string;
+  image_path: string | null;
+  thumbnail_path?: string | null;
+  medium_path?: string | null;
   original_image_path?: string | null;
-  image_url?: string;
+  image_url?: string | null;
   thumbnail_url?: string;
   medium_url?: string;
   tags: ItemTags;

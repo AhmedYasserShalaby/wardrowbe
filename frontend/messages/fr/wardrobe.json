@@ -209,6 +209,7 @@
       "title": "Tags IA"
     },
     "titles": {
+      "addImage": "Ajouter une photo",
       "analysisInProgress": "Analyse en cours...",
       "deleteImage": "Supprimer l'image",
       "findMatchingOutfits": "Trouver des tenues assorties",

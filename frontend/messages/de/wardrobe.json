@@ -209,6 +209,7 @@
       "title": "KI-Tags"
     },
     "titles": {
+      "addImage": "Foto hinzufügen",
       "analysisInProgress": "Analyse läuft...",
       "deleteImage": "Bild löschen",
       "findMatchingOutfits": "Passende Outfits finden",

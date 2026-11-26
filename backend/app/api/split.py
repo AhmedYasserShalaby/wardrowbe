@@ -94,6 +94,8 @@ async def detect_garments(
         ) from e
     await rate_limit_by_user(current_user.id, "detect-garments", max_requests=10, window_seconds=60)
 
+    if not item.image_path:
+        raise _image_not_found()
     image_path = ImageService().get_image_path(item.image_path)
     if not image_path.exists():
         raise _image_not_found()
@@ -163,7 +165,7 @@ async def split_item(
         )
 
     image_service = ImageService()
-    if not image_service.get_image_path(locked.image_path).exists():
+    if not locked.image_path or not image_service.get_image_path(locked.image_path).exists():
         raise _image_not_found()
 
     item_service = ItemService(db)

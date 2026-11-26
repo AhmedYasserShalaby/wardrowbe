@@ -11,6 +11,7 @@ from app.models.item import (
     ClothingItem,
     ItemHistory,
     ItemStatus,
+    TaggedBy,
     TaggingStatus,
     WashHistory,
 )
@@ -255,27 +256,57 @@ class ItemService:
         self,
         user_id: UUID,
         item_data: ItemCreate,
-        image_paths: dict[str, str],
+        image_paths: dict[str, str] | None,
         upload_key: str | None = None,
     ) -> ClothingItem:
-        # Build tags dict
-        tags = {}
-        if item_data.tags:
-            tags = item_data.tags.model_dump(exclude_none=True)
+        manual = image_paths is None
+        paths = image_paths or {}
+        tags = (
+            item_data.tags.model_dump(exclude_none=True, exclude_unset=manual)
+            if item_data.tags
+            else {}
+        )
+        colors = item_data.colors or []
+        primary_color = item_data.primary_color
+        tag_columns = {}
+        if manual:
+            tags.pop("user_edited_keys", None)
+            color_edits = {
+                key: value
+                for key, value in (("colors", item_data.colors), ("primary_color", primary_color))
+                if value is not None
+            }
+            tags.update(color_edits)
+            _keep_colours_in_step(color_edits, tags, {"primary_color": None, "colors": []}, {})
+            colors = color_edits.get("colors", [])
+            primary_color = color_edits.get("primary_color")
+            tag_columns = {
+                key: tags[key]
+                for key in TAG_COLUMNS
+                if key in tags and key not in {"colors", "primary_color"}
+            }
+            keys = [key for key, value in tags.items() if value and key not in USER_TAG_KEYS]
+            if item_data.type != "unknown":
+                keys.append("type")
+            if item_data.subtype:
+                keys.append("subtype")
+            tags["user_edited_keys"] = keys
 
-        # Create item
         item = ClothingItem(
             user_id=user_id,
-            image_path=image_paths["image_path"],
-            thumbnail_path=image_paths.get("thumbnail_path"),
-            medium_path=image_paths.get("medium_path"),
-            image_hash=image_paths.get("image_hash"),
+            image_path=None if manual else paths["image_path"],
+            thumbnail_path=paths.get("thumbnail_path"),
+            medium_path=paths.get("medium_path"),
+            image_hash=paths.get("image_hash"),
             type=item_data.type,
             subtype=item_data.subtype,
             tags=tags,
-            colors=item_data.colors or [],
-            primary_color=item_data.primary_color,
-            status=ItemStatus.processing,  # AI analysis will update to ready
+            colors=colors,
+            primary_color=primary_color,
+            status=ItemStatus.ready if manual else ItemStatus.processing,
+            tagging_status=TaggingStatus.tagged if manual else TaggingStatus.pending,
+            tagged_by=TaggedBy.manual if manual else None,
+            tagged_at=datetime.now(UTC) if manual else None,
             upload_key=upload_key,
             name=item_data.name,
             brand=item_data.brand,
@@ -283,6 +314,7 @@ class ItemService:
             purchase_date=item_data.purchase_date,
             purchase_price=item_data.purchase_price,
             favorite=item_data.favorite,
+            **tag_columns,
         )
 
         self.db.add(item)

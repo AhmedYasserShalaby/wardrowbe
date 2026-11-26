@@ -298,14 +298,16 @@ export function FeedbackDialog({ outfit, open, onClose }: FeedbackDialogProps) {
                           : 'border-border hover:border-muted-foreground/50'
                       )}
                     >
-                      <Image
-                        src={item.thumbnail_url || item.image_url || item.image_path}
-                        alt={item.name || typeLabel(item.type)}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 640px) 33vw, 25vw"
-                        loading="lazy"
-                      />
+                      {(item.thumbnail_url || item.image_url || item.image_path) && (
+                        <Image
+                          src={(item.thumbnail_url || item.image_url || item.image_path)!}
+                          alt={item.name || typeLabel(item.type)}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 640px) 33vw, 25vw"
+                          loading="lazy"
+                        />
+                      )}
                       {selectedItems.includes(item.id) && (
                         <div className="absolute inset-0 bg-primary/30 flex items-center justify-center">
                           <div className="rounded-full bg-primary p-1.5 shadow-lg">

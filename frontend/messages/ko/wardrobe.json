@@ -209,6 +209,7 @@
       "title": "AI 태그"
     },
     "titles": {
+      "addImage": "사진 추가",
       "analysisInProgress": "분석 진행 중...",
       "deleteImage": "이미지 삭제",
       "findMatchingOutfits": "어울리는 코디 찾기",

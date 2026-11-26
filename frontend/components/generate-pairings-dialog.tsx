@@ -94,13 +94,15 @@ export function GeneratePairingsDialog({
             {/* Source item preview */}
             <div className="flex items-center gap-4 p-3 rounded-lg bg-muted/50 border">
               <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden relative border-2 border-primary/30">
-                <Image
-                  src={imageUrl}
-                  alt={item.name || typeLabel(item.type)}
-                  fill
-                  className="object-cover"
-                  sizes="64px"
-                />
+                {imageUrl && (
+                  <Image
+                    src={imageUrl}
+                    alt={item.name || typeLabel(item.type)}
+                    fill
+                    className="object-cover"
+                    sizes="64px"
+                  />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{item.name || typeLabel(item.type)}</p>

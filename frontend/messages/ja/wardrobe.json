@@ -209,6 +209,7 @@
       "title": "AIタグ"
     },
     "titles": {
+      "addImage": "写真を追加",
       "analysisInProgress": "分析中...",
       "deleteImage": "画像を削除",
       "findMatchingOutfits": "マッチするコーデを探す",

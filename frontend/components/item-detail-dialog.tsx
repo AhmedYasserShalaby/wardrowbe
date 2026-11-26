@@ -364,6 +364,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
 
   // Use signed URL from backend for better quality in detail view
   const imageUrl = item.image_url || item.image_path;
+  const primaryImageCount = imageUrl ? 1 : 0;
   const colorInfo = clothingColors.find((c) => c.value === item.primary_color);
   const typeInfo = clothingTypes.find((type) => type.value === item.type);
   const unrecognizedType = item.type === 'unknown' ? item.ai_unrecognized_type : null;
@@ -437,7 +438,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                       variant="ghost"
                       size="icon"
                       onClick={() => handleReanalyze()}
-                      disabled={isAnalyzing}
+                      disabled={!imageUrl || isAnalyzing}
                       title={isAnalyzing ? t('titles.analysisInProgress') : t('titles.reanalyzeWithAI')}
                     >
                       <RefreshCw
@@ -448,7 +449,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                       variant="ghost"
                       size="icon"
                       onClick={() => setShowReplaceConfirm(true)}
-                      disabled={isAnalyzing}
+                      disabled={!imageUrl || isAnalyzing}
                       title={t('titles.reanalyzeAndReplace')}
                     >
                       <Replace className="h-5 w-5" />
@@ -459,7 +460,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRotate('ccw')}
-                  disabled={rotateImage.isPending}
+                  disabled={!imageUrl || rotateImage.isPending}
                   title={t('titles.rotateLeft')}
                 >
                   {rotateImage.isPending ? (
@@ -472,7 +473,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                   variant="ghost"
                   size="icon"
                   onClick={() => handleRotate('cw')}
-                  disabled={rotateImage.isPending}
+                  disabled={!imageUrl || rotateImage.isPending}
                   title={t('titles.rotateRight')}
                 >
                   {rotateImage.isPending ? (
@@ -516,7 +517,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                   size="icon"
                   onClick={() => replaceImageInputRef.current?.click()}
                   disabled={replaceImage.isPending}
-                  title={t('titles.replaceImage')}
+                  title={t(imageUrl ? 'titles.replaceImage' : 'titles.addImage')}
                 >
                   {replaceImage.isPending ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -589,10 +590,29 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
               <div className="relative aspect-square bg-muted rounded-lg overflow-hidden">
                 {(() => {
                   const allImages = [
-                    { url: `${imageUrl}&v=${imageKey}`, id: 'primary' },
+                    ...(imageUrl ? [{ url: `${imageUrl}&v=${imageKey}`, id: 'primary' }] : []),
                     ...(item.additional_images || []).map((img) => ({ url: img.image_url, id: img.id })),
                   ];
                   const currentImage = allImages[activeImageIndex] || allImages[0];
+                  if (!currentImage) {
+                    return (
+                      <div className="flex h-full items-center justify-center">
+                        <Button
+                          variant="outline"
+                          className="min-h-11 sm:min-h-0"
+                          onClick={() => replaceImageInputRef.current?.click()}
+                          disabled={replaceImage.isPending}
+                        >
+                          {replaceImage.isPending ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <ImagePlus className="mr-2 h-4 w-4" />
+                          )}
+                          {t('titles.addImage')}
+                        </Button>
+                      </div>
+                    );
+                  }
                   return (
                     <>
                       <Image
@@ -641,17 +661,19 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
               {/* Thumbnail strip */}
               {(item.additional_images?.length > 0 || isEditing) && (
                 <div className="flex gap-1.5 overflow-x-auto">
-                  <button
-                    className={`relative w-12 h-12 rounded border-2 overflow-hidden flex-shrink-0 ${activeImageIndex === 0 ? 'border-primary' : 'border-transparent'}`}
-                    onClick={() => setActiveImageIndex(0)}
-                  >
-                    <Image src={imageUrl} alt={t('view.primaryImage')} fill className="object-cover" sizes="48px" />
-                  </button>
+                  {imageUrl && (
+                    <button
+                      className={`relative w-12 h-12 rounded border-2 overflow-hidden flex-shrink-0 ${activeImageIndex === 0 ? 'border-primary' : 'border-transparent'}`}
+                      onClick={() => setActiveImageIndex(0)}
+                    >
+                      <Image src={imageUrl} alt={t('view.primaryImage')} fill className="object-cover" sizes="48px" />
+                    </button>
+                  )}
                   {(item.additional_images || []).map((img, idx) => (
                     <div key={img.id} className="relative flex-shrink-0">
                       <button
-                        className={`relative w-12 h-12 rounded border-2 overflow-hidden ${activeImageIndex === idx + 1 ? 'border-primary' : 'border-transparent'}`}
-                        onClick={() => setActiveImageIndex(idx + 1)}
+                        className={`relative w-12 h-12 rounded border-2 overflow-hidden ${activeImageIndex === idx + primaryImageCount ? 'border-primary' : 'border-transparent'}`}
+                        onClick={() => setActiveImageIndex(idx + primaryImageCount)}
                       >
                         <Image src={img.thumbnail_url || img.image_url} alt="" fill className="object-cover" sizes="48px" />
                       </button>
@@ -672,7 +694,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                             title={t('titles.deleteImage')}
                             onClick={() => {
                               deleteImage.mutate({ itemId: item.id, imageId: img.id });
-                              if (activeImageIndex > idx) setActiveImageIndex((i) => i - 1);
+                              if (activeImageIndex >= idx + primaryImageCount) setActiveImageIndex((i) => Math.max(0, i - 1));
                             }}
                           >
                             <X className="h-2.5 w-2.5" />
@@ -794,10 +816,12 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
                           ))}
                         </SelectContent>
                       </Select>
-                      <ColorEyedropper
-                        imageUrl={imageUrl}
-                        onColorSelect={(color) => setEditForm({ ...editForm, primary_color: color })}
-                      />
+                      {imageUrl && (
+                        <ColorEyedropper
+                          imageUrl={imageUrl}
+                          onColorSelect={(color) => setEditForm({ ...editForm, primary_color: color })}
+                        />
+                      )}
                     </div>
                   </div>
                   <div className="space-y-2">

@@ -61,7 +61,7 @@ class ClothingItem(Base):
     )
 
     # Image paths
-    image_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    image_path: Mapped[str | None] = mapped_column(String(500))
     thumbnail_path: Mapped[str | None] = mapped_column(String(500))
     medium_path: Mapped[str | None] = mapped_column(String(500))
     original_image_path: Mapped[str | None] = mapped_column(String(500))

@@ -65,3 +65,7 @@ testing/
 .playwright-mcp
 *.review.yml
 *-test.yml
+
+# Personal wardrobe data
+/.private/
+WARDROBE_PROFILE.md

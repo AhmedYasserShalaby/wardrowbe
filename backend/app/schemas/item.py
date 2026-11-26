@@ -119,7 +119,7 @@ class ItemResponse(ItemBase):
 
     id: UUID
     user_id: UUID
-    image_path: str
+    image_path: str | None = None
     thumbnail_path: str | None = None
     medium_path: str | None = None
     original_image_path: str | None = None
@@ -162,8 +162,8 @@ class ItemResponse(ItemBase):
 
     @computed_field
     @property
-    def image_url(self) -> str:
-        return sign_image_url(self.image_path)
+    def image_url(self) -> str | None:
+        return sign_optional(self.image_path)
 
     @computed_field
     @property

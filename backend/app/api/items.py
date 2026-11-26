@@ -602,9 +602,13 @@ async def bulk_analyze_items(
             errors.append(f"Item {item_id} not found or not owned by user")
             failed += 1
             continue
+        if not item.image_path:
+            errors.append(f"Item {item_id} has no image")
+            failed += 1
+            continue
         items_to_process.append(item)
 
-    if not settings.effective_ai_vision_enabled:
+    if not items_to_process or not settings.effective_ai_vision_enabled:
         for item in items_to_process:
             item.status = ItemStatus.ready
             item.tagging_status = TaggingStatus.pending
@@ -1530,6 +1534,11 @@ async def trigger_ai_analysis(
     if not item:
         raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "ITEM_NOT_FOUND", "Item not found")
 
+    if not item.image_path:
+        raise CodedHTTPException(
+            status.HTTP_400_BAD_REQUEST, "ITEM_HAS_NO_IMAGE", "Item has no image"
+        )
+
     if not settings.effective_ai_vision_enabled:
         await item_service.mark_pending(item, set_ready=True)
         await db.commit()
@@ -2060,10 +2069,13 @@ async def set_primary_image(
     item.thumbnail_path = item_image.thumbnail_path
     item.medium_path = item_image.medium_path
 
-    item_image.image_path = old_primary["image_path"]
-    item_image.thumbnail_path = old_primary["thumbnail_path"]
-    item_image.medium_path = old_primary["medium_path"]
+    if old_primary["image_path"]:
+        item_image.image_path = old_primary["image_path"]
+        item_image.thumbnail_path = old_primary["thumbnail_path"]
+        item_image.medium_path = old_primary["medium_path"]
+    else:
+        await db.delete(item_image)
 
     await db.flush()
-    await db.refresh(item)
+    await db.refresh(item, ["additional_images", "updated_at"])
     return ItemResponse.model_validate(item)

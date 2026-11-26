@@ -209,6 +209,7 @@
       "title": "AI 標籤"
     },
     "titles": {
+      "addImage": "新增照片",
       "analysisInProgress": "分析進行中...",
       "deleteImage": "刪除圖片",
       "findMatchingOutfits": "尋找搭配穿搭",

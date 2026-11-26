@@ -209,6 +209,7 @@
       "title": "Tag IA"
     },
     "titles": {
+      "addImage": "Aggiungi foto",
       "analysisInProgress": "Analisi in corso...",
       "deleteImage": "Elimina immagine",
       "findMatchingOutfits": "Trova outfit abbinati",

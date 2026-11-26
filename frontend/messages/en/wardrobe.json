@@ -209,6 +209,7 @@
       "title": "AI tags"
     },
     "titles": {
+      "addImage": "Add photo",
       "analysisInProgress": "Analysis in progress...",
       "deleteImage": "Delete image",
       "findMatchingOutfits": "Find matching outfits",

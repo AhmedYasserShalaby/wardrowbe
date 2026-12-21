@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, other {# 個備選}}",
+  "bought": "已購買",
+  "budget": {
+    "left": "剩餘 {amount}",
+    "over": "首選合計 {planned}，超出 {amount}",
+    "planned": "首選合計 {planned}",
+    "spent": "已花費 {spent}，預算 {budget}",
+    "title": "預算"
+  },
+  "buy": {
+    "confirm": "加入衣櫥",
+    "description": "請確認實付價格和留下的尺寸。",
+    "error": "無法新增此單品",
+    "price": "實付價格（{currency}）",
+    "size": "尺寸",
+    "success": "{name} 已加入衣櫥"
+  },
+  "checkedOn": "{date} 已核實",
+  "empty": {
+    "action": "前往衣櫥",
+    "description": "清單上沒有需要補充的單品。",
+    "title": "沒有要買的"
+  },
+  "loadError": "無法載入購物清單",
+  "markBought": "將 {name} 標記為已購買",
+  "openShop": "開啟商店",
+  "pairsWith": "可搭配",
+  "size": "尺寸 {size}",
+  "subtitle": "衣櫥裡每個空缺只推薦一件。",
+  "title": "購物清單"
+}

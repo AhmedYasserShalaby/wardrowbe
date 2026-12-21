@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, one {# alternative} other {# alternatives}}",
+  "bought": "Acheté",
+  "budget": {
+    "left": "{amount} restants",
+    "over": "Les premiers choix coûtent {planned}, soit {amount} de trop",
+    "planned": "Les premiers choix coûtent {planned} au total",
+    "spent": "{spent} dépensés sur {budget}",
+    "title": "Budget"
+  },
+  "buy": {
+    "confirm": "Ajouter à la garde-robe",
+    "description": "Vérifiez le prix payé et la taille gardée.",
+    "error": "Impossible d’ajouter cette pièce",
+    "price": "Prix payé ({currency})",
+    "size": "Taille",
+    "success": "{name} est dans votre garde-robe"
+  },
+  "checkedOn": "Vérifié le {date}",
+  "empty": {
+    "action": "Voir la garde-robe",
+    "description": "La liste ne contient aucun manque à combler.",
+    "title": "Rien à acheter"
+  },
+  "loadError": "Impossible de charger la liste d’achats",
+  "markBought": "Marquer {name} comme acheté",
+  "openShop": "Ouvrir la boutique",
+  "pairsWith": "Va avec",
+  "size": "Taille {size}",
+  "subtitle": "Un choix pour chaque manque de votre garde-robe.",
+  "title": "Liste d’achats"
+}

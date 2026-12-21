@@ -38,6 +38,7 @@ export const NAMESPACES = [
   'learning',
   'pairings',
   'outfits',
+  'shop',
   'constants',
   'errors',
 ] as const;

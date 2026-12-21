@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, one {# alternative} other {# alternatives}}",
+  "bought": "Bought",
+  "budget": {
+    "left": "{amount} left",
+    "over": "The first picks cost {planned}, which is {amount} over",
+    "planned": "The first picks cost {planned} together",
+    "spent": "{spent} spent of {budget}",
+    "title": "Budget"
+  },
+  "buy": {
+    "confirm": "Add to wardrobe",
+    "description": "Check what you paid and the size you kept.",
+    "error": "Could not add this item",
+    "price": "Price paid ({currency})",
+    "size": "Size",
+    "success": "{name} is in your wardrobe"
+  },
+  "checkedOn": "Checked {date}",
+  "empty": {
+    "action": "Go to wardrobe",
+    "description": "Your wardrobe has no open gaps on the list.",
+    "title": "Nothing to buy"
+  },
+  "loadError": "Could not load the shopping list",
+  "markBought": "Mark {name} as bought",
+  "openShop": "Open shop",
+  "pairsWith": "Goes with",
+  "size": "Size {size}",
+  "subtitle": "One pick per gap in your wardrobe.",
+  "title": "Shopping list"
+}

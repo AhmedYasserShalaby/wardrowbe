@@ -24,6 +24,7 @@ export const queryKeys = {
   features: ['features'] as const,
   weather: ['weather'] as const,
   preferences: ['preferences'] as const,
+  shopping: ['shopping'] as const,
   family: ['family'] as const,
 
   items: {

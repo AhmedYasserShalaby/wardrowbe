@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, one {# Alternative} other {# Alternativen}}",
+  "bought": "Gekauft",
+  "budget": {
+    "left": "{amount} übrig",
+    "over": "Die ersten Empfehlungen kosten {planned}, das sind {amount} zu viel",
+    "planned": "Die ersten Empfehlungen kosten zusammen {planned}",
+    "spent": "{spent} von {budget} ausgegeben",
+    "title": "Budget"
+  },
+  "buy": {
+    "confirm": "Zum Kleiderschrank hinzufügen",
+    "description": "Prüfe den bezahlten Preis und die behaltene Größe.",
+    "error": "Das Stück konnte nicht hinzugefügt werden",
+    "price": "Bezahlter Preis ({currency})",
+    "size": "Größe",
+    "success": "{name} ist in deinem Kleiderschrank"
+  },
+  "checkedOn": "Geprüft am {date}",
+  "empty": {
+    "action": "Zum Kleiderschrank",
+    "description": "Auf der Liste sind keine offenen Lücken.",
+    "title": "Nichts zu kaufen"
+  },
+  "loadError": "Die Einkaufsliste konnte nicht geladen werden",
+  "markBought": "{name} als gekauft markieren",
+  "openShop": "Shop öffnen",
+  "pairsWith": "Passt zu",
+  "size": "Größe {size}",
+  "subtitle": "Eine Empfehlung pro Lücke in deinem Kleiderschrank.",
+  "title": "Einkaufsliste"
+}

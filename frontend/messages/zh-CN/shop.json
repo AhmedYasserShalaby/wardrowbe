@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, other {# 个备选}}",
+  "bought": "已购买",
+  "budget": {
+    "left": "剩余 {amount}",
+    "over": "首选合计 {planned}，超出 {amount}",
+    "planned": "首选合计 {planned}",
+    "spent": "已花费 {spent}，预算 {budget}",
+    "title": "预算"
+  },
+  "buy": {
+    "confirm": "加入衣橱",
+    "description": "请确认实付价格和留下的尺码。",
+    "error": "无法添加此单品",
+    "price": "实付价格（{currency}）",
+    "size": "尺码",
+    "success": "{name} 已加入衣橱"
+  },
+  "checkedOn": "{date} 已核实",
+  "empty": {
+    "action": "前往衣橱",
+    "description": "清单上没有需要补充的单品。",
+    "title": "没有要买的"
+  },
+  "loadError": "无法加载购物清单",
+  "markBought": "将 {name} 标记为已购买",
+  "openShop": "打开商店",
+  "pairsWith": "可搭配",
+  "size": "尺码 {size}",
+  "subtitle": "衣橱里每个空缺只推荐一件。",
+  "title": "购物清单"
+}

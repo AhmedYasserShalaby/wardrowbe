@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, other {다른 후보 #개}}",
+  "bought": "구매함",
+  "budget": {
+    "left": "{amount} 남음",
+    "over": "첫 번째 추천의 합계는 {planned}이며 {amount} 초과합니다",
+    "planned": "첫 번째 추천의 합계는 {planned}입니다",
+    "spent": "{budget} 중 {spent} 사용",
+    "title": "예산"
+  },
+  "buy": {
+    "confirm": "옷장에 추가",
+    "description": "지불한 가격과 사이즈를 확인하세요.",
+    "error": "아이템을 추가하지 못했습니다",
+    "price": "지불한 가격 ({currency})",
+    "size": "사이즈",
+    "success": "{name}을(를) 옷장에 추가했습니다"
+  },
+  "checkedOn": "{date} 확인",
+  "empty": {
+    "action": "옷장으로 가기",
+    "description": "목록에 부족한 아이템이 없습니다.",
+    "title": "살 것이 없습니다"
+  },
+  "loadError": "쇼핑 목록을 불러오지 못했습니다",
+  "markBought": "{name} 구매함으로 표시",
+  "openShop": "쇼핑몰 열기",
+  "pairsWith": "어울리는 내 옷",
+  "size": "사이즈 {size}",
+  "subtitle": "옷장에 부족한 것마다 하나씩 추천합니다.",
+  "title": "쇼핑 목록"
+}

@@ -1,0 +1,32 @@
+{
+  "alternatives": "{count, plural, other {他の候補#件}}",
+  "bought": "購入済み",
+  "budget": {
+    "left": "残り{amount}",
+    "over": "第一候補の合計は{planned}で、{amount}超過します",
+    "planned": "第一候補の合計は{planned}です",
+    "spent": "{budget}のうち{spent}を使用",
+    "title": "予算"
+  },
+  "buy": {
+    "confirm": "ワードローブに追加",
+    "description": "支払った金額とサイズを確認してください。",
+    "error": "アイテムを追加できませんでした",
+    "price": "支払額（{currency}）",
+    "size": "サイズ",
+    "success": "{name}をワードローブに追加しました"
+  },
+  "checkedOn": "{date}に確認",
+  "empty": {
+    "action": "ワードローブへ",
+    "description": "リストに足りないアイテムはありません。",
+    "title": "買うものはありません"
+  },
+  "loadError": "買い物リストを読み込めませんでした",
+  "markBought": "{name}を購入済みにする",
+  "openShop": "ショップを開く",
+  "pairsWith": "合わせられる手持ち",
+  "size": "サイズ {size}",
+  "subtitle": "ワードローブに足りないものごとに一つずつ提案します。",
+  "title": "買い物リスト"
+}

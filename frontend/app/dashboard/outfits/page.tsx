@@ -126,7 +126,7 @@ function chipToFilters(chip: FilterChip, search: string, occasions: string[]): O
       filters.is_replacement = true;
       return filters;
     case 'ai':
-      filters.source = 'scheduled,on_demand';
+      filters.source = 'scheduled,on_demand,external';
       return filters;
     case 'all':
     default:

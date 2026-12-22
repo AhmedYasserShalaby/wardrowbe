@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 export default async function Home() {
+  // Local dev auto sign-in: go straight to the app.
+  if (process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN_EMAIL) redirect('/dashboard');
+
   const t = await getTranslations('auth');
 
   return (

@@ -37,6 +37,21 @@ function DevLogin({ getCallbackUrl }: { getCallbackUrl: () => string }) {
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations('auth');
 
+  // Local dev only: sign in as this account without showing the form.
+  const autoEmail = process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN_EMAIL;
+  const autoName = process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN_NAME;
+  const autoAttempted = useRef(false);
+  useEffect(() => {
+    if (!autoEmail || autoAttempted.current) return;
+    autoAttempted.current = true;
+    setIsLoading(true);
+    signIn('dev-credentials', {
+      email: autoEmail,
+      name: autoName || autoEmail.split('@')[0],
+      callbackUrl: getCallbackUrl(),
+    });
+  }, [autoEmail, autoName, getCallbackUrl]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);

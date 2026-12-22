@@ -104,7 +104,7 @@ function Board({ look }: { look: Outfit }) {
     <ul
       key={look.id}
       aria-label={t('pieces')}
-      className="grid h-[46dvh] min-h-72 auto-rows-fr grid-cols-2 gap-2 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 sm:gap-3 lg:h-[calc(100dvh-17rem)]"
+      className="grid h-[46dvh] min-h-72 auto-rows-fr grid-cols-2 gap-2 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 sm:h-[56dvh] sm:gap-3 lg:h-[calc(100dvh-17rem)]"
     >
       {look.items.map((item, index) => (
         <Piece
@@ -280,7 +280,7 @@ export default function TodayPage() {
           </Button>
         </Message>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-10">
+        <div className="grid gap-5 sm:max-w-xl lg:max-w-none lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-10">
           <Board look={look} />
           <section className="flex flex-col gap-4 lg:gap-6">
             <div>

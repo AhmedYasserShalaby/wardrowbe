@@ -49,7 +49,7 @@ async function invalidatedKeys<V>(
 
 const ITEM_ONLY = [['items'], ['item', 'i1']]
 const ITEM_AND_OUTFITS = [['items'], ['item', 'i1'], ['outfits'], ['calendarOutfits']]
-const OUTFIT_LISTS = [['outfits'], ['calendarOutfits'], ['pendingOutfits'], ['analytics']]
+const OUTFIT_LISTS = [['outfits'], ['calendarOutfits'], ['pendingOutfits'], ['today'], ['analytics']]
 const ITEM_WEAR = [['items'], ['item', 'i1'], ['wear-stats', 'i1'], ['wear-history', 'i1']]
 const EVERY_ITEM_WEAR = [['items'], ['item'], ['wear-stats'], ['wear-history']]
 const OUTFIT_AND_LISTS = [
@@ -57,6 +57,7 @@ const OUTFIT_AND_LISTS = [
   ['outfit', 'o1'],
   ['calendarOutfits'],
   ['pendingOutfits'],
+  ['today'],
   ['analytics'],
 ]
 
@@ -117,7 +118,7 @@ describe('mutation cache invalidation', () => {
     [
       'useCreateStudioOutfit',
       () => invalidatedKeys(useCreateStudioOutfit, { items: ['i1'], occasion: 'casual' }),
-      [['outfits'], ['analytics'], ['learning']],
+      [['outfits'], ['today'], ['analytics'], ['learning']],
     ],
     [
       'useCreateStudioOutfit (worn)',
@@ -127,13 +128,14 @@ describe('mutation cache invalidation', () => {
           occasion: 'casual',
           mark_worn: true,
         }),
-      [['outfits'], ['analytics'], ['learning'], ...EVERY_ITEM_WEAR],
+      [['outfits'], ['today'], ['analytics'], ['learning'], ...EVERY_ITEM_WEAR],
     ],
     [
       'useCreateWoreInstead',
       () => invalidatedKeys(() => useCreateWoreInstead('o1'), { items: ['i1'] }),
       [
         ['outfits'],
+        ['today'],
         ['outfit', 'o1'],
         ['pendingOutfits'],
         ['calendarOutfits'],
@@ -145,7 +147,7 @@ describe('mutation cache invalidation', () => {
     [
       'useWearToday',
       () => invalidatedKeys(() => useWearToday('o1'), {}),
-      [['outfits'], ['calendarOutfits'], ...EVERY_ITEM_WEAR],
+      [['outfits'], ['today'], ['calendarOutfits'], ...EVERY_ITEM_WEAR],
     ],
     ['useDeleteOutfit', () => invalidatedKeys(useDeleteOutfit, 'o1'), OUTFIT_LISTS],
     [

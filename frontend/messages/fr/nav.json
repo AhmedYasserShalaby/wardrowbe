@@ -5,7 +5,6 @@
   "brandName": "wardrowbe",
   "changeLanguage": "Changer la langue",
   "closeSidebar": "Fermer le menu",
-  "dashboard": "Tableau de bord",
   "family": "Famille",
   "familyFeed": "Fil famille",
   "history": "Historique",
@@ -19,6 +18,7 @@
   "signOut": "Se déconnecter",
   "suggest": "Suggérer",
   "suggestOutfit": "Suggérer une tenue",
+  "today": "Aujourd'hui",
   "toggleTheme": "Changer de thème",
   "userFallback": "Utilisateur",
   "wardrobe": "Garde-robe"

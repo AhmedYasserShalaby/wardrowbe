@@ -5,7 +5,6 @@
   "brandName": "wardrowbe",
   "changeLanguage": "言語を変更",
   "closeSidebar": "サイドバーを閉じる",
-  "dashboard": "ダッシュボード",
   "family": "ファミリー",
   "familyFeed": "ファミリーフィード",
   "history": "履歴",
@@ -19,6 +18,7 @@
   "signOut": "サインアウト",
   "suggest": "提案",
   "suggestOutfit": "コーディネート提案",
+  "today": "今日",
   "toggleTheme": "テーマ切替",
   "userFallback": "ユーザー",
   "wardrobe": "ワードローブ"

@@ -5,7 +5,6 @@
   "brandName": "wardrowbe",
   "changeLanguage": "언어 변경",
   "closeSidebar": "사이드바 닫기",
-  "dashboard": "대시보드",
   "family": "가족",
   "familyFeed": "가족 피드",
   "history": "기록",
@@ -19,6 +18,7 @@
   "signOut": "로그아웃",
   "suggest": "추천",
   "suggestOutfit": "코디 추천",
+  "today": "오늘",
   "toggleTheme": "테마 전환",
   "userFallback": "사용자",
   "wardrobe": "옷장"

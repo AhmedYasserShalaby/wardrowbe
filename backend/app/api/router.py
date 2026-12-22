@@ -15,6 +15,7 @@ from app.api.pairings import router as pairings_router
 from app.api.preferences import router as preferences_router
 from app.api.shopping import router as shopping_router
 from app.api.split import router as split_router
+from app.api.today import router as today_router
 from app.api.users import router as users_router
 from app.api.weather import router as weather_router
 
@@ -36,3 +37,4 @@ api_router.include_router(notifications_router, prefix="/notifications", tags=["
 api_router.include_router(analytics_router)
 api_router.include_router(learning_router)
 api_router.include_router(shopping_router)
+api_router.include_router(today_router)

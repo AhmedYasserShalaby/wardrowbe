@@ -36,5 +36,6 @@ export function invalidateOutfitCaches(queryClient: QueryClient, outfitId?: stri
   }
   queryClient.invalidateQueries({ queryKey: queryKeys.calendarOutfits.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.pendingOutfits.all });
+  queryClient.invalidateQueries({ queryKey: queryKeys.today.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
 }

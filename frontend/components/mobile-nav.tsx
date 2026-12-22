@@ -14,7 +14,7 @@ export function MobileNav() {
   const aiUiEnabled = useAiUiEnabled();
 
   const navigation = [
-    { name: t('dashboard'), href: '/dashboard', icon: Home },
+    { name: t('today'), href: '/dashboard', icon: Home },
     { name: t('wardrobe'), href: '/dashboard/wardrobe', icon: Shirt },
     { name: t('suggest'), href: '/dashboard/suggest', icon: Sparkles },
     { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid },
@@ -24,7 +24,7 @@ export function MobileNav() {
   ].filter((item) => aiUiEnabled || !isAiRoute(item.href));
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="flex h-16 items-center justify-around">
         {navigation.map((item) => {
           const isActive = item.href === '/dashboard'

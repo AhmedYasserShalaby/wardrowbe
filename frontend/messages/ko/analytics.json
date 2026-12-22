@@ -1,4 +1,5 @@
 {
+  "costPerWear": "1회 착용당 {amount}",
   "insightColorHeavy": "옷장에 {color} 계열이 많아요({percent}). 다양한 색을 더해 보세요!",
   "insightGreatTaste": "안목이 훌륭해요! 추천의 {percent}를 수락하셨어요.",
   "insightLimitedColors": "옷장의 색상이 다양하지 않아요. 새로운 색에 도전해 보세요!",

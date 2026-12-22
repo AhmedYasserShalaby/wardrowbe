@@ -5,7 +5,6 @@
   "brandName": "wardrowbe",
   "changeLanguage": "切換語言",
   "closeSidebar": "關閉側邊欄",
-  "dashboard": "儀表板",
   "family": "家庭",
   "familyFeed": "家庭動態",
   "history": "歷史紀錄",
@@ -19,6 +18,7 @@
   "signOut": "登出",
   "suggest": "建議",
   "suggestOutfit": "建議穿搭",
+  "today": "今天",
   "toggleTheme": "切換主題",
   "userFallback": "使用者",
   "wardrobe": "衣櫥"

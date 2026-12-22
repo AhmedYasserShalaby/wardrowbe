@@ -28,6 +28,7 @@ export const NAMESPACES = [
   'auth',
   'onboarding',
   'dashboard',
+  'today',
   'wardrobe',
   'suggest',
   'history',

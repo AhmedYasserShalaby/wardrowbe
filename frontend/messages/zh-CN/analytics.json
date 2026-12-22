@@ -1,4 +1,5 @@
 {
+  "costPerWear": "每次穿着 {amount}",
   "insightColorHeavy": "你的衣橱以{color}为主（{percent}），不妨增加一些其他颜色！",
   "insightGreatTaste": "品味不错！你采纳了 {percent} 的推荐。",
   "insightLimitedColors": "你的衣橱颜色比较单一，试试新的颜色吧！",

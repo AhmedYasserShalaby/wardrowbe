@@ -37,6 +37,8 @@ class WearStats(BaseModel):
     thumbnail_path: str | None
     wear_count: int
     last_worn_at: date | None
+    # In the currency the price was entered in, which items do not record.
+    cost_per_wear: float | None = None
 
     @computed_field
     @property
@@ -115,6 +117,20 @@ class AnalyticsResponse(BaseModel):
     # English sentences, kept for clients that predate insight_items.
     insights: list[str]
     insight_items: list[Insight]
+
+
+def wear_stats(item: ClothingItem) -> WearStats:
+    price = item.purchase_price
+    return WearStats(
+        id=item.id,
+        name=item.name,
+        type=item.type,
+        primary_color=item.primary_color,
+        thumbnail_path=item.thumbnail_path,
+        wear_count=item.wear_count,
+        last_worn_at=item.last_worn_at,
+        cost_per_wear=float(price / item.wear_count) if price and item.wear_count else None,
+    )
 
 
 def composition_insights(c: WardrobeComposition) -> list[Insight]:
@@ -292,48 +308,15 @@ async def get_analytics(
         return q.limit(limit)
 
     most_worn_result = await db.execute(wear_stats_query(order_desc=True, limit=5))
-    most_worn = [
-        WearStats(
-            id=item.id,
-            name=item.name,
-            type=item.type,
-            primary_color=item.primary_color,
-            thumbnail_path=item.thumbnail_path,
-            wear_count=item.wear_count,
-            last_worn_at=item.last_worn_at,
-        )
-        for item in most_worn_result.scalars().all()
-    ]
+    most_worn = [wear_stats(item) for item in most_worn_result.scalars().all()]
 
     least_worn_result = await db.execute(wear_stats_query(order_desc=False, limit=5))
-    least_worn = [
-        WearStats(
-            id=item.id,
-            name=item.name,
-            type=item.type,
-            primary_color=item.primary_color,
-            thumbnail_path=item.thumbnail_path,
-            wear_count=item.wear_count,
-            last_worn_at=item.last_worn_at,
-        )
-        for item in least_worn_result.scalars().all()
-    ]
+    least_worn = [wear_stats(item) for item in least_worn_result.scalars().all()]
 
     never_worn_result = await db.execute(
         wear_stats_query(order_desc=False, limit=5, never_worn=True)
     )
-    never_worn = [
-        WearStats(
-            id=item.id,
-            name=item.name,
-            type=item.type,
-            primary_color=item.primary_color,
-            thumbnail_path=item.thumbnail_path,
-            wear_count=item.wear_count,
-            last_worn_at=item.last_worn_at,
-        )
-        for item in never_worn_result.scalars().all()
-    ]
+    never_worn = [wear_stats(item) for item in never_worn_result.scalars().all()]
 
     never_worn_total = (
         await db.execute(

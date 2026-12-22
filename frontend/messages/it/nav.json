@@ -5,7 +5,6 @@
   "brandName": "Wardrowbe",
   "changeLanguage": "Cambia lingua",
   "closeSidebar": "Chiudi barra laterale",
-  "dashboard": "Cruscotto",
   "family": "Famiglia",
   "familyFeed": "Feed Famiglia",
   "history": "Cronologia",
@@ -19,6 +18,7 @@
   "signOut": "Esci",
   "suggest": "Suggerisci",
   "suggestOutfit": "Suggerisci Outfit",
+  "today": "Oggi",
   "toggleTheme": "Cambia tema",
   "userFallback": "Utente",
   "wardrobe": "Guardaroba"

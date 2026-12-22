@@ -1,4 +1,5 @@
 {
+  "costPerWear": "{amount} par port",
   "insightColorHeavy": "Votre garde-robe est très orientée {color} ({percent}). Pensez à diversifier !",
   "insightGreatTaste": "Bon goût ! Vous acceptez {percent} des suggestions.",
   "insightLimitedColors": "Votre garde-robe manque de variété de couleurs. Osez de nouvelles teintes !",

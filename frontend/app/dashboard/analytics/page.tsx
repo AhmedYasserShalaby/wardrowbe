@@ -20,7 +20,7 @@ import { useAnalyticsInsightLines } from '@/lib/hooks/use-insight-text';
 import { colorSwatch } from '@/lib/colors';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 
 function StatCard({
   title,
@@ -117,9 +117,10 @@ function ColorBar({ color, percentage }: { color: string; percentage: number }) 
   );
 }
 
-function ItemCard({ item }: { item: { id: string; name: string | null; type: string; thumbnail_url: string | null; wear_count: number } }) {
+function ItemCard({ item }: { item: { id: string; name: string | null; type: string; thumbnail_url: string | null; wear_count: number; cost_per_wear?: number | null } }) {
   const typeLabel = useTypeLabel();
   const t = useTranslations('analytics');
+  const format = useFormatter();
   return (
     <Link
       href={`/dashboard/wardrobe?item=${item.id}`}
@@ -142,7 +143,13 @@ function ItemCard({ item }: { item: { id: string; name: string | null; type: str
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-medium truncate">{item.name || typeLabel(item.type)}</p>
-        <p className="text-sm text-muted-foreground capitalize">{typeLabel(item.type)}</p>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {item.cost_per_wear
+            ? t('costPerWear', {
+                amount: format.number(item.cost_per_wear, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+              })
+            : typeLabel(item.type)}
+        </p>
       </div>
       <Badge variant="secondary">{t('wearCount', { count: item.wear_count })}</Badge>
     </Link>

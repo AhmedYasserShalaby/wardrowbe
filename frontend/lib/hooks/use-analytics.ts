@@ -27,6 +27,8 @@ export interface WearStats {
   thumbnail_url: string | null;
   wear_count: number;
   last_worn_at: string | null;
+  // Missing from older API versions.
+  cost_per_wear?: number | null;
 }
 
 export interface AcceptanceRateTrend {

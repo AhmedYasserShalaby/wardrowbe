@@ -1,4 +1,5 @@
 {
+  "costPerWear": "{amount} per wear",
   "insightColorHeavy": "Your wardrobe is heavy on {color} ({percent}). Consider adding variety!",
   "insightGreatTaste": "Great taste! You accept {percent} of suggestions.",
   "insightLimitedColors": "Your wardrobe has limited color variety. Explore new colors!",

@@ -1,4 +1,5 @@
 {
+  "costPerWear": "1回あたり {amount}",
   "insightColorHeavy": "ワードローブは{color}に偏っています（{percent}）。ほかの色も取り入れてみませんか？",
   "insightGreatTaste": "センス抜群です！提案の{percent}を採用しています。",
   "insightLimitedColors": "ワードローブの色のバリエーションが少なめです。新しい色に挑戦してみましょう！",

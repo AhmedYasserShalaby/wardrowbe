@@ -1,4 +1,5 @@
 {
+  "costPerWear": "{amount} pro Tragen",
   "insightColorHeavy": "Dein Kleiderschrank enthält viel {color} ({percent}). Wie wäre es mit mehr Abwechslung?",
   "insightGreatTaste": "Guter Geschmack! Du nimmst {percent} der Vorschläge an.",
   "insightLimitedColors": "Dein Kleiderschrank hat wenig Farbvielfalt. Probier neue Farben aus!",

@@ -1,657 +1,335 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useSession } from 'next-auth/react';
-import { useLocale, useTranslations } from 'next-intl';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Shirt,
-  Sparkles,
-  Plus,
-  TrendingUp,
-  Cloud,
-  Droplets,
-  ThumbsUp,
-  ThumbsDown,
-  Clock,
-  Bell,
-  BellOff,
-  Calendar,
-  CheckCircle2,
-  XCircle,
-  Lightbulb,
-  ChevronRight,
-  HeartHandshake,
-  Users,
-} from 'lucide-react';
+import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { useAnalytics } from '@/lib/hooks/use-analytics';
-import { useAnalyticsInsightLines } from '@/lib/hooks/use-insight-text';
-import { useWeather } from '@/lib/hooks/use-weather';
-import { usePreferences } from '@/lib/hooks/use-preferences';
-import { useOccasionLabel, useWeatherConditionLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
-import { displayValue, tempSymbol, TempUnit } from '@/lib/temperature';
-import { usePendingOutfits, useAcceptOutfit, useRejectOutfit } from '@/lib/hooks/use-outfits';
-import { useSchedules, useNotificationSettings } from '@/lib/hooks/use-notifications';
-import { useFamily } from '@/lib/hooks/use-family';
+import { Check, CloudRain, Loader2, MapPin, RefreshCw, Shirt } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { formatShortDate } from '@/lib/utils';
-import { findNextSchedule } from '@/lib/schedules';
-import { useUserTimezone } from '@/lib/hooks/use-user';
-import { useAiUiEnabled } from '@/lib/hooks/use-features';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { colorSwatch } from '@/lib/colors';
+import { useSubmitFeedback, type Outfit, type OutfitItem } from '@/lib/hooks/use-outfits';
+import { usePreferences } from '@/lib/hooks/use-preferences';
+import { useToday, useWearTodaysLook } from '@/lib/hooks/use-today';
+import {
+  useOccasionLabel,
+  useTypeLabel,
+  useWeatherConditionLabel,
+} from '@/lib/hooks/use-translated-constants';
+import { displayValue, tempSymbol, type TempUnit } from '@/lib/temperature';
+import type { CurrentWeather } from '@/lib/types';
+import { cn, formatDate, parseDateString } from '@/lib/utils';
 
-function WeatherCard() {
-  const { data: weather, isLoading, isError } = useWeather();
+const RAIN_WORTH_SHOWING = 30;
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+function WeatherLine({ weather, failed }: { weather?: CurrentWeather; failed: boolean }) {
+  const t = useTranslations('today');
   const { data: prefs } = usePreferences();
-  const t = useTranslations('dashboard');
   const conditionLabel = useWeatherConditionLabel();
-  const aiUiEnabled = useAiUiEnabled();
   const unit: TempUnit = prefs?.temperature_unit === 'fahrenheit' ? 'fahrenheit' : 'celsius';
+  const temp = (value: number) => `${displayValue(value, unit)}${tempSymbol(unit)}`;
 
-  if (isLoading) {
+  if (failed) {
     return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Cloud className="h-4 w-4" />
-            {t('weather.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-12 w-24 mb-2" />
-          <Skeleton className="h-4 w-32" />
-        </CardContent>
-      </Card>
+      <Link
+        href="/dashboard/settings"
+        className={cn('inline-flex min-h-11 items-center gap-1.5 rounded text-sm underline underline-offset-4', FOCUS)}
+      >
+        <MapPin className="h-4 w-4" aria-hidden="true" />
+        {t('setLocation')}
+      </Link>
     );
   }
-
-  if (isError || !weather) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Cloud className="h-4 w-4" />
-            {t('weather.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground mb-3">
-            {t('weather.locationNotSet')}
-          </p>
-          <Button size="sm" variant="outline" asChild>
-            <Link href="/dashboard/settings">{t('weather.setLocation')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
+  if (!weather) return null;
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <Cloud className="h-4 w-4" />
-          {t('weather.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-baseline gap-2 mb-1">
-          <span className="text-3xl font-bold">{displayValue(weather.temperature, unit)}{tempSymbol(unit)}</span>
-          <span className="text-muted-foreground text-sm">
-            {t('weather.feelsLike', { temp: `${displayValue(weather.feels_like, unit)}°` })}
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground mb-1">
-          {conditionLabel(weather.condition)}
-        </p>
-        {weather.precipitation_chance > 0 && (
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <Droplets className="h-3 w-3" />
-            {t('weather.rainChance', { percent: weather.precipitation_chance })}
-          </p>
-        )}
-        {aiUiEnabled && (
-          <Button size="sm" className="w-full mt-3" asChild>
-            <Link href="/dashboard/suggest">
-              <Sparkles className="h-4 w-4 mr-1" />
-              {t('weather.getOutfitSuggestion')}
-            </Link>
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+    <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground tabular-nums">
+      <span>
+        {t('weather', { temp: temp(weather.temperature), condition: conditionLabel(weather.condition) })}
+      </span>
+      {Math.round(weather.feels_like) !== Math.round(weather.temperature) && (
+        <span>{t('feels', { temp: temp(weather.feels_like) })}</span>
+      )}
+      {weather.precipitation_chance >= RAIN_WORTH_SHOWING && (
+        <span className="inline-flex items-center gap-1 font-medium text-foreground">
+          <CloudRain className="h-4 w-4" aria-hidden="true" />
+          {t('rain', { percent: weather.precipitation_chance })}
+        </span>
+      )}
+    </p>
   );
 }
 
-function PendingOutfitsCard() {
+function Piece({ item, className }: { item: OutfitItem; className?: string }) {
   const typeLabel = useTypeLabel();
-  const { data, isLoading } = usePendingOutfits(2);
-  const acceptOutfit = useAcceptOutfit();
-  const rejectOutfit = useRejectOutfit();
-  const t = useTranslations('dashboard');
-  const tc = useTranslations('common');
-  const occasionLabel = useOccasionLabel();
-  const locale = useLocale();
-
-  const handleAccept = async (id: string) => {
-    try {
-      await acceptOutfit.mutateAsync(id);
-      toast.success(t('pendingOutfits.accepted'));
-    } catch {
-      toast.error(t('pendingOutfits.acceptFailed'));
-    }
-  };
-
-  const handleReject = async (id: string) => {
-    try {
-      await rejectOutfit.mutateAsync(id);
-      toast.success(t('pendingOutfits.dismissed'));
-    } catch {
-      toast.error(t('pendingOutfits.dismissFailed'));
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            {t('pendingOutfits.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-16 w-full mb-2" />
-          <Skeleton className="h-16 w-full" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const pendingOutfits = data?.outfits || [];
-
-  if (pendingOutfits.length === 0) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-green-500" />
-            {t('pendingOutfits.allCaughtUp')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            {t('pendingOutfits.noPending')}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
+  const name = item.name ?? typeLabel(item.type);
+  const photo = item.image_url ?? item.thumbnail_url;
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Clock className="h-4 w-4 text-orange-500" />
-            {t('pendingOutfits.title')}
-            <Badge variant="secondary" className="ml-1">{data?.total || pendingOutfits.length}</Badge>
-          </CardTitle>
-          {(data?.total ?? 0) > 2 && (
-            <Link href="/dashboard/history" className="text-xs text-muted-foreground hover:text-foreground">
-              {tc('viewAll')}
-            </Link>
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {pendingOutfits.map((outfit) => (
-          <div key={outfit.id} className="flex items-center gap-3">
-            <div className="flex -space-x-2">
-              {outfit.items.slice(0, 3).map((item) => (
-                <div
-                  key={item.id}
-                  className="w-10 h-10 rounded-full bg-muted overflow-hidden relative border-2 border-background"
-                >
-                  {item.thumbnail_url ? (
-                    <Image
-                      src={item.thumbnail_url}
-                      alt={item.name || typeLabel(item.type)}
-                      fill
-                      className="object-cover"
-                      sizes="40px"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <Shirt className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium capitalize truncate">{occasionLabel(outfit.occasion)}</p>
-              <p className="text-xs text-muted-foreground">
-                {outfit.scheduled_for
-                  ? formatShortDate(outfit.scheduled_for, locale)
-                  : t('pendingOutfits.lookbook')}
-              </p>
-            </div>
-            <div className="flex gap-1">
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-50"
-                onClick={() => handleReject(outfit.id)}
-                disabled={rejectOutfit.isPending}
-                aria-label={t('pendingOutfits.dismissLabel')}
-              >
-                <ThumbsDown className="h-4 w-4" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8 text-green-500 hover:text-green-600 hover:bg-green-50"
-                onClick={() => handleAccept(outfit.id)}
-                disabled={acceptOutfit.isPending}
-              >
-                <ThumbsUp className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
-function NextScheduledCard() {
-  const { data: schedules, isLoading } = useSchedules();
-  const timezone = useUserTimezone();
-  const t = useTranslations('dashboard');
-  const tDays = useTranslations('notifications');
-  const occasionLabel = useOccasionLabel();
-
-  const nextSchedule = useMemo(
-    () => (schedules ? findNextSchedule(schedules, timezone) : null),
-    [schedules, timezone]
-  );
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            {t('nextScheduled.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-6 w-32 mb-1" />
-          <Skeleton className="h-4 w-24" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!nextSchedule) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            {t('nextScheduled.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground mb-2">{t('nextScheduled.noSchedules')}</p>
-          <Button size="sm" variant="outline" asChild>
-            <Link href="/dashboard/notifications">{t('nextScheduled.setUpSchedule')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const { schedule, notifyDay, daysUntil } = nextSchedule;
-  const timeStr = schedule.notification_time.slice(0, 5);
-  const dayNames = [
-    tDays('days.monday'), tDays('days.tuesday'), tDays('days.wednesday'),
-    tDays('days.thursday'), tDays('days.friday'), tDays('days.saturday'),
-    tDays('days.sunday'),
-  ];
-  const dayStr = daysUntil === 0 ? t('nextScheduled.today') : daysUntil === 1 ? t('nextScheduled.tomorrow') : dayNames[notifyDay];
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <Calendar className="h-4 w-4" />
-          {t('nextScheduled.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="font-semibold">
-          {t('nextScheduled.dayAtTime', { day: dayStr, time: timeStr })}
-        </p>
-        <p className="text-sm text-muted-foreground capitalize">
-          {t('nextScheduled.occasionOutfit', { occasion: occasionLabel(schedule.occasion) })}
-        </p>
-        {daysUntil === 0 && (
-          <Badge variant="secondary" className="mt-2">{t('nextScheduled.comingUp')}</Badge>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function NotificationStatusCard() {
-  const { data: settings, isLoading } = useNotificationSettings();
-  const t = useTranslations('dashboard');
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Bell className="h-4 w-4" />
-            {t('notifications.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-4 w-full mb-2" />
-          <Skeleton className="h-4 w-24" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const channels = settings || [];
-  const enabledChannels = channels.filter((c) => c.enabled);
-
-  if (channels.length === 0) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <BellOff className="h-4 w-4 text-muted-foreground" />
-            {t('notifications.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground mb-2">{t('notifications.noChannels')}</p>
-          <Button size="sm" variant="outline" asChild>
-            <Link href="/dashboard/notifications">{t('notifications.addChannel')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Bell className="h-4 w-4" />
-            {t('notifications.title')}
-          </CardTitle>
-          <Link href="/dashboard/notifications" className="text-xs text-muted-foreground hover:text-foreground">
-            {t('notifications.configure')}
-          </Link>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-wrap gap-2">
-          {channels.map((channel) => (
-            <Badge
-              key={channel.id}
-              variant={channel.enabled ? 'default' : 'outline'}
-              className={channel.enabled ? '' : 'text-muted-foreground'}
+    <li className={cn('min-h-0 min-w-0', className)}>
+      <Link
+        href={`/dashboard/wardrobe?item=${item.id}`}
+        className={cn('group flex h-full flex-col gap-1.5 rounded-lg', FOCUS)}
+      >
+        <span className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-muted">
+          {photo ? (
+            <img
+              src={photo}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
+            />
+          ) : (
+            <span
+              className="absolute inset-0 flex items-end p-3"
+              style={item.primary_color ? { background: colorSwatch(item.primary_color) } : undefined}
             >
-              {channel.enabled ? (
-                <CheckCircle2 className="h-3 w-3 mr-1" />
-              ) : (
-                <XCircle className="h-3 w-3 mr-1" />
-              )}
-              {channel.channel}
-            </Badge>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground mt-2">
-          {t('notifications.activeCount', { active: enabledChannels.length, total: channels.length })}
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
-function WeeklySummaryCard() {
-  const { data: analytics, isLoading } = useAnalytics();
-  const t = useTranslations('dashboard');
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <TrendingUp className="h-4 w-4" />
-            {t('weeklySummary.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Skeleton className="h-8 w-16 mb-1" />
-          <Skeleton className="h-4 w-32" />
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!analytics) {
-    return null;
-  }
-
-  const { wardrobe } = analytics;
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <TrendingUp className="h-4 w-4" />
-          {t('weeklySummary.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-2xl font-bold">{wardrobe.outfits_this_week}</p>
-            <p className="text-xs text-muted-foreground">{t('weeklySummary.outfits')}</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold">
-              {wardrobe.acceptance_rate != null ? `${wardrobe.acceptance_rate}%` : '-'}
-            </p>
-            <p className="text-xs text-muted-foreground">{t('weeklySummary.accepted')}</p>
-          </div>
-        </div>
-        {wardrobe.average_rating != null && (
-          <p className="text-xs text-muted-foreground mt-2">
-            {t('weeklySummary.avgRatingValue', { rating: wardrobe.average_rating })}
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function InsightsCard() {
-  const { data: analytics, isLoading } = useAnalytics();
-  const t = useTranslations('dashboard');
-  const tc = useTranslations('common');
-  const insights = useAnalyticsInsightLines(analytics);
-
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Lightbulb className="h-5 w-5" />
-            {t('insights.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            <Lightbulb className="h-5 w-5" />
-            {t('insights.title')}
-          </CardTitle>
-          {insights.length > 3 && (
-            <Link href="/dashboard/analytics" className="text-sm text-muted-foreground hover:text-foreground flex items-center">
-              {tc('viewAll')} <ChevronRight className="h-4 w-4" />
-            </Link>
+              <span className="rounded bg-background p-1.5 text-foreground">
+                <Shirt className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </span>
           )}
-        </div>
-      </CardHeader>
-      <CardContent>
-        {insights.length > 0 ? (
-          <ul className="space-y-2 text-sm">
-            {insights.slice(0, 3).map((insight, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                <span className="text-muted-foreground">{insight}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground text-sm">
-            {t('insights.empty')}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+        </span>
+        <span className="truncate text-xs text-muted-foreground">{name}</span>
+      </Link>
+    </li>
   );
 }
 
-function FamilyFeedCard() {
-  const { data: family, isLoading } = useFamily();
-  const t = useTranslations('dashboard');
-
-  if (isLoading) return null;
-
-  // Don't show if user has no family
-  if (!family) return null;
-
-  const memberCount = family.members.length;
+function Board({ look }: { look: Outfit }) {
+  const t = useTranslations('today');
+  const count = look.items.length;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <HeartHandshake className="h-5 w-5" />
-          {t('familyFeed.title')}
-        </CardTitle>
-        <CardDescription>
-          {t('familyFeed.description')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Users className="h-4 w-4" />
-          <span>{t('familyFeed.memberCount', { count: memberCount, name: family.name })}</span>
-        </div>
-        <Button asChild className="w-full">
-          <Link href="/dashboard/family/feed">
-            {t('familyFeed.browse')}
-            <ChevronRight className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
-      </CardContent>
-    </Card>
+    <ul
+      key={look.id}
+      aria-label={t('pieces')}
+      className="grid h-[46dvh] min-h-72 auto-rows-fr grid-cols-2 gap-2 duration-300 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 sm:gap-3 lg:h-[calc(100dvh-17rem)]"
+    >
+      {look.items.map((item, index) => (
+        <Piece
+          key={item.id}
+          item={item}
+          // An odd number of pieces leaves a gap, so the first one fills it.
+          className={cn(
+            index === 0 && count === 3 && 'row-span-2',
+            index === 0 && count !== 3 && count % 2 === 1 && 'col-span-2'
+          )}
+        />
+      ))}
+    </ul>
   );
 }
 
-function QuickActionsCard() {
-  const t = useTranslations('dashboard');
-  const aiUiEnabled = useAiUiEnabled();
+function Rating({ look }: { look: Outfit }) {
+  const t = useTranslations('today');
+  const feedback = useSubmitFeedback();
+  const options = [
+    { rating: 5, label: t('love') },
+    { rating: 3, label: t('fine') },
+    { rating: 1, label: t('never') },
+  ];
 
+  if (look.feedback?.rating) {
+    return <p className="text-sm text-muted-foreground">{t('rated')}</p>;
+  }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('quickActions.title')}</CardTitle>
-        <CardDescription>{t('quickActions.description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <Button asChild className="w-full justify-start">
-          <Link href="/dashboard/wardrobe">
-            <Plus className="mr-2 h-4 w-4" />
-            {t('quickActions.addNewItem')}
-          </Link>
-        </Button>
-        {aiUiEnabled && (
-          <Button asChild variant="outline" className="w-full justify-start">
-            <Link href="/dashboard/suggest">
-              <Sparkles className="mr-2 h-4 w-4" />
-              {t('quickActions.getOutfitSuggestion')}
-            </Link>
+    <fieldset disabled={feedback.isPending}>
+      <legend className="mb-3 font-medium">{t('rate')}</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map(({ rating, label }) => (
+          <Button
+            key={rating}
+            variant="outline"
+            className="h-auto min-h-12 whitespace-normal px-2"
+            onClick={() =>
+              feedback.mutate(
+                { outfitId: look.id, feedback: { rating } },
+                { onError: () => toast.error(t('saveFailed')) }
+              )
+            }
+          >
+            {label}
           </Button>
-        )}
-      </CardContent>
-    </Card>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
-export default function DashboardPage() {
-  const { data: session } = useSession();
-  const t = useTranslations('dashboard');
+function OccasionFilter({
+  occasions,
+  selected,
+  onSelect,
+}: {
+  occasions: string[];
+  selected: string | null;
+  onSelect: (occasion: string | null) => void;
+}) {
+  const t = useTranslations('today');
+  const occasionLabel = useOccasionLabel();
+  if (occasions.length < 2) return null;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {t('welcomeBack', { name: session?.user?.name?.split(' ')[0] || t('userFallback') })}
-        </h1>
-        <p className="text-muted-foreground">
-          {t('subtitle')}
-        </p>
-      </div>
+    <div role="group" aria-label={t('occasions')} className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
+      {[null, ...occasions].map((occasion) => (
+        <button
+          key={occasion ?? 'all'}
+          type="button"
+          aria-pressed={selected === occasion}
+          onClick={() => onSelect(occasion)}
+          className={cn(
+            'min-h-11 shrink-0 rounded-lg border px-4 text-sm transition-colors',
+            FOCUS,
+            selected === occasion ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'
+          )}
+        >
+          {occasion ? occasionLabel(occasion) : t('allOccasions')}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-      {/* Top row - Weather + Pending + Next Scheduled */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <WeatherCard />
-        <PendingOutfitsCard />
-        <NextScheduledCard />
-      </div>
+function Message({ title, body, children }: { title: string; body?: string; children: React.ReactNode }) {
+  return (
+    <div className="max-w-md py-12">
+      <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+      {body && <p className="mt-2 text-muted-foreground text-pretty">{body}</p>}
+      <div className="mt-6">{children}</div>
+    </div>
+  );
+}
 
-      {/* Second row - Weekly Summary + Notification Status */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <WeeklySummaryCard />
-        <NotificationStatusCard />
-      </div>
+export default function TodayPage() {
+  const t = useTranslations('today');
+  const locale = useLocale();
+  const { data, isPending, isError, refetch, weather, weatherFailed } = useToday();
+  const wear = useWearTodaysLook();
+  const [occasion, setOccasion] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
 
-      {/* Third row - Quick Actions + Insights */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <QuickActionsCard />
-        <InsightsCard />
+  if (isPending) {
+    return (
+      <div role="status" aria-label={t('loading')} className="mx-auto max-w-6xl space-y-4">
+        <Skeleton className="h-14 w-64" />
+        <Skeleton className="h-[46dvh] min-h-72 w-full lg:h-[calc(100dvh-17rem)] lg:w-3/5" />
+        <Skeleton className="h-12 w-full lg:w-3/5" />
       </div>
+    );
+  }
+  if (isError) {
+    return (
+      <Message title={t('errorTitle')}>
+        <Button onClick={() => refetch()}>{t('retry')}</Button>
+      </Message>
+    );
+  }
 
-      {/* Family feed card */}
-      <FamilyFeedCard />
+  const occasions = Array.from(new Set(data.looks.map((look) => look.occasion)));
+  // The chosen occasion can disappear when its last look is worn.
+  const active = occasion && occasions.includes(occasion) ? occasion : null;
+  const looks = active ? data.looks.filter((look) => look.occasion === active) : data.looks;
+  const position = looks.length ? step % looks.length : 0;
+  const look = data.worn ?? looks[position];
+
+  const handleWear = () =>
+    wear.mutate(look.id, {
+      onSuccess: () => toast.success(t('saved')),
+      onError: () => toast.error(t('saveFailed')),
+    });
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-4">
+      <header>
+        <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+          <p>
+            {formatDate(parseDateString(data.date), locale, {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </p>
+          <WeatherLine weather={weather} failed={weatherFailed} />
+        </div>
+        {look && (
+          <h1
+            aria-live="polite"
+            className="mt-1 text-3xl font-semibold leading-tight tracking-tight text-balance lg:text-5xl"
+          >
+            {look.name ?? t('untitled')}
+          </h1>
+        )}
+      </header>
+
+      {!data.worn && (
+        <OccasionFilter
+          occasions={occasions}
+          selected={active}
+          onSelect={(next) => {
+            setOccasion(next);
+            setStep(0);
+          }}
+        />
+      )}
+
+      {!look ? (
+        <Message title={t('emptyTitle')} body={t('emptyBody')}>
+          <Button asChild>
+            <Link href="/dashboard/outfits/new">{t('emptyAction')}</Link>
+          </Button>
+        </Message>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-10">
+          <Board look={look} />
+          <section className="flex flex-col gap-4 lg:gap-6">
+            <div>
+              {data.worn ? (
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  {t('wearing')}
+                </p>
+              ) : (
+                looks.length > 1 && (
+                  <p className="text-sm text-muted-foreground tabular-nums">
+                    {t('counter', { current: position + 1, total: looks.length })}
+                  </p>
+                )
+              )}
+              {(look.reasoning ?? look.style_notes) && (
+                <p className="mt-1.5 max-w-prose text-pretty lg:text-lg">
+                  {look.reasoning ?? look.style_notes}
+                </p>
+              )}
+            </div>
+            {data.worn ? (
+              <Rating look={data.worn} />
+            ) : (
+              <div className="order-first flex gap-2 lg:order-none">
+                <Button className="h-12 flex-1 text-base" onClick={handleWear} disabled={wear.isPending}>
+                  {wear.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Check className="mr-2 h-4 w-4" aria-hidden="true" />
+                  )}
+                  {t('wore')}
+                </Button>
+                {looks.length > 1 && (
+                  <Button
+                    variant="outline"
+                    className="h-12 flex-1 text-base"
+                    onClick={() => setStep(position + 1)}
+                    disabled={wear.isPending}
+                  >
+                    <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+                    {t('another')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

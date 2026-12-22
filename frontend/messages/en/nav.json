@@ -5,7 +5,6 @@
   "brandName": "wardrowbe",
   "changeLanguage": "Change language",
   "closeSidebar": "Close sidebar",
-  "dashboard": "Dashboard",
   "family": "Family",
   "familyFeed": "Family Feed",
   "history": "History",
@@ -19,6 +18,7 @@
   "signOut": "Sign out",
   "suggest": "Suggest",
   "suggestOutfit": "Suggest Outfit",
+  "today": "Today",
   "toggleTheme": "Toggle theme",
   "userFallback": "User",
   "wardrobe": "Wardrobe"
